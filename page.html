@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living paper</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: dark;
+  --desk: #101211; --list: #121413; --paper: #151716; --ink: #e4e8e6; --text: #cfd5d2; --graphite: #929b97; --rule: #282c2a; --wash: #212523;
+  --accent: #d08f2c; --marker: #2e2110; --marker-ink: #edb55c; --alert: #f29a92; --alert-wash: #3a211f;
+  --grid: #262a28; --axis: #424a46;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--axis) transparent; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 15px/1.5 var(--ui); font-variant-numeric: lining-nums; }
+a { color: var(--accent); text-underline-offset: .15em; text-decoration-thickness: 1px; }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+[hidden] { display: none !important; }
+
+.strip { background: var(--desk); padding: .6rem 1.25rem; border-bottom: 1px solid var(--rule); }
+.strip-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem 1.75rem; margin: 0; font-size: 13.5px; line-height: 1.4; }
+.strip dt { font-size: 13px; color: var(--graphite); }
+.strip dd { margin: 0; }
+.strip a { color: inherit; text-decoration-color: var(--graphite); }
+.bar { height: 4px; border-radius: 2px; background: var(--axis); margin: .3rem 0 .2rem; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.offline { background: var(--alert-wash); color: var(--alert); padding: .4rem .8rem; margin: .6rem 0 0; font-size: 14px; }
+
+.sections { font-size: 14.5px; }
+.project { font-size: 13px; color: var(--graphite); margin: 0 0 .75rem; overflow-wrap: anywhere; }
+.sections ul { list-style: none; margin: 0; padding: 0; }
+.sections a { display: block; padding: .3rem 0; color: #b5bdb9; text-decoration: none; }
+.sections a:hover { color: var(--ink); }
+.sections a[aria-current] { color: var(--accent); font-weight: 600; }
+.sections ul ul { margin: .1rem 0 .6rem; padding-left: .7rem; border-left: 1px solid var(--rule); }
+.sections ul ul a { font-size: 13px; line-height: 1.35; padding: .2rem 0; color: var(--graphite); }
+.sections ul ul a:hover { color: var(--ink); }
+.sections ul ul a.old { text-decoration: line-through; }
+
+main { background: var(--paper); min-width: 0; }
+main:focus, .reader:focus { outline: none; }
+.reader { min-width: 0; container-type: inline-size; padding: 0 2.5rem 5rem; }
+.reader > * { max-width: 48rem; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+h1 { font: 600 1.35rem/1.2 var(--ui); margin: 0; }
+.toggle { display: flex; border: 1px solid var(--axis); border-radius: 5px; overflow: hidden; font-size: 13px; }
+.toggle button { border: 0; background: none; color: var(--graphite); padding: .2rem .6rem; cursor: pointer; }
+.toggle button:hover { color: var(--ink); }
+.toggle button[aria-pressed=true] { background: #2b312e; color: var(--ink); }
+.toggle button:focus-visible { outline-offset: -2px; }
+.reader .head { position: sticky; top: 0; z-index: 3; background: var(--paper); padding: 1.1rem 0 .8rem; margin-bottom: .6rem; }
+
+.picker { background: var(--list); border-right: 1px solid var(--rule); padding-bottom: 3rem; }
+.picker .head { position: sticky; top: 0; z-index: 1; background: var(--list); padding: 1.1rem 1.1rem .8rem; border-bottom: 1px solid var(--rule); }
+.picker a { display: block; padding: .6rem 1.1rem; text-decoration: none; color: var(--ink); font-size: 14px; line-height: 1.35; border-bottom: 1px solid var(--rule); scroll-margin: 4.5rem 0 1rem; }
+.picker a:hover { background: #1b1e1c; }
+.picker a[aria-current] { background: #232826; box-shadow: inset 3px 0 var(--accent); }
+.picker a:focus-visible { outline-offset: -2px; }
+.picker a.old { color: var(--graphite); }
+.picker small { display: block; color: var(--graphite); font-size: 12.5px; margin-top: .1rem; }
+.picker small.missing { color: var(--alert); }
+.picker h2 { font: 600 13px var(--ui); color: var(--graphite); margin: 1.3rem 1.1rem .4rem; }
+.picker h2 small { display: inline; font-weight: 400; }
+.picker .filter { padding: .8rem 1.1rem 0; } .picker select { flex: 1; min-width: 0; }
+.back { display: none; }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.5rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 14px; }
+
+.prose { font-size: 15px; line-height: 1.6; color: var(--text); overflow-wrap: break-word; }
+.prose strong, .prose th { color: var(--ink); }
+.prose > :first-child { margin-top: 0; } .prose > :last-child { margin-bottom: 0; }
+.prose h2, .group { font: 600 1.2rem/1.3 var(--ui); color: var(--ink); margin: 2.2rem 0 .5rem; }
+.prose h3, .prose h4 { font: 600 1rem/1.35 var(--ui); color: var(--ink); margin: 1.6rem 0 .3rem; }
+.prose [id], .entry { scroll-margin-top: 4rem; }
+.prose p, .prose ul, .prose ol { margin: 0 0 .9rem; }
+.prose ul, .prose ol { padding-left: 1.3rem; } .prose li { margin-bottom: .35rem; }
+.prose code { font-size: .9em; background: var(--wash); padding: .08em .3em; border-radius: 3px; }
+.prose pre { background: var(--wash); padding: .8rem 1rem; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } .prose pre code { background: none; padding: 0; }
+.prose blockquote { margin: 0 0 .9rem; padding-left: 1rem; border-left: 3px solid var(--rule); color: var(--graphite); }
+.prose img { max-width: 100%; height: auto; background: #fff; outline: 1px solid var(--paper); outline-offset: -1px; }
+.table { overflow-x: auto; margin: 0 0 1rem; }
+table { border-collapse: collapse; font: 14px/1.4 var(--ui); font-variant-numeric: lining-nums tabular-nums; min-width: 60%; }
+th, td { text-align: left; padding: .38rem .9rem .38rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; }
+.missing { color: var(--alert); }
+
+.entry { padding: 1.6rem 0; }
+.stream .entry { border-top: 1px solid var(--rule); }
+.entry > h3 { font: 600 1.3rem/1.35 var(--ui); margin: 0; text-wrap: pretty; }
+.by, .side { color: var(--graphite); font-size: 14px; }
+.by { margin: .15rem 0 .7rem; }
+.side { margin: .55rem 0 0; line-height: 1.5; } .side b { color: var(--ink); font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; }
+.group { margin: 2.4rem 0 .9rem; }
+.group small { font: 14px var(--ui); color: var(--graphite); }
+.filter { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; font-size: 14px; }
+.stream .filter { margin: 2rem 0 0; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+select { background: var(--paper); border: 1px solid var(--axis); border-radius: 4px; padding: .3rem .5rem; max-width: 100%; }
+details { margin-top: .6rem; } summary { cursor: pointer; color: var(--accent); font-size: 14px; width: fit-content; }
+details[open] > summary { margin-bottom: .7rem; }
+.rest { margin-top: 1rem; }
+.copy { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: 14px; } .copy:hover { text-decoration: underline; }
+.state { font-size: 13px; font-weight: 600; padding: .12rem .5rem; border-radius: 3px; background: var(--wash); white-space: nowrap; }
+.state.running, .state.partial, .state.limits, .state.unchecked { background: var(--marker); color: var(--marker-ink); }
+.state.fails { background: var(--alert-wash); color: var(--alert); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; font-size: 13px; color: var(--graphite); margin-bottom: .35rem; }
+.superseded .prose, .superseded .chart, .superseded h3 { opacity: .62; }
+.problems { margin: .7rem 0 0; padding: .5rem .8rem; background: var(--alert-wash); color: var(--alert); font-size: 14px; list-style: none; }
+.why { margin: .3rem 0 1rem; color: var(--graphite); }
+
+.chart { margin: 1rem 0 1.1rem; position: relative; }
+.chart figcaption { font-weight: 600; font-size: 14px; margin-bottom: .15rem; }
+.chart .unit { color: var(--graphite); font-size: 13px; margin-bottom: .5rem; }
+.keys { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: 13px; margin: 0 0 .5rem; }
+.keys span::before { content: ""; display: inline-block; width: 16px; height: 3px; border-radius: 2px; background: var(--c); margin-right: .4rem; vertical-align: middle; }
+.panels { display: grid; gap: 1rem 1.5rem; } .panels.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panel h4 { font-size: 13px; font-weight: 600; margin: 0 0 .1rem; }
+.panel svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; } .panel text { font: 12px var(--ui); fill: var(--graphite); font-variant-numeric: tabular-nums; }
+.tip { position: absolute; z-index: 2; pointer-events: none; background: var(--paper); border: 1px solid var(--axis); border-radius: 4px; padding: .45rem .65rem; font-size: 13px; line-height: 1.45; max-width: 17rem; }
+.tip p { margin: 0; } .tip .k::before { content: ""; display: inline-block; width: 12px; height: 3px; background: var(--c); margin-right: .4rem; vertical-align: middle; } .tip b { font-variant-numeric: tabular-nums; }
+.visual iframe { display: block; width: 100%; border: 0; margin-top: .4rem; background: var(--paper); }
+.cells-wrap { overflow-x: auto; margin-top: .9rem; position: relative; }
+.cells { table-layout: fixed; width: 100%; min-width: calc(3.6rem + var(--n) * 2.3rem); border-collapse: separate; border-spacing: 2px; font-size: 12.5px; }
+.cells caption { text-align: left; font-weight: 600; font-size: 13px; padding-bottom: .2rem; }
+.cells th, .cells td { border: 0; padding: .28rem 0; text-align: center; vertical-align: middle; font-weight: 400; border-radius: 3px; }
+.cells th { color: var(--graphite); overflow-wrap: anywhere; } .cells tr > th:first-child { width: var(--first); text-align: right; padding-right: .5rem; }
+.cells td.zero { color: var(--graphite); box-shadow: inset 0 0 0 1px var(--axis); }
+.cells.words td { padding: .12rem 0; }
+.square { display: block; width: 22px; height: 22px; margin: auto; border-radius: 4px; background: var(--c); }
+.square.outline { background: none; border: 1.5px dashed var(--graphite); } .square.empty { background: radial-gradient(circle, var(--axis) 2px, transparent 2.5px); }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.squares { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: 13px; margin: .2rem 0 .4rem; }
+.squares span { display: inline-flex; align-items: center; gap: .4rem; } .squares .square { width: 14px; height: 14px; margin: 0; border-radius: 3px; }
+.assumptions table { width: 100%; } .assumptions td { padding-block: .6rem; } .assumptions td:first-child { width: 34%; color: var(--ink); }
+.hbar { display: grid; grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr); gap: .5rem .8rem; align-items: center; font-size: 13.5px; line-height: 1.3; }
+.hbar div { display: flex; align-items: center; gap: .5rem; } .hbar i { height: 16px; background: var(--s1); border-radius: 0 4px 4px 0; flex: none; } .hbar b { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+@container (max-width: 30rem) { .panels.two { grid-template-columns: minmax(0, 1fr); } }
+
+@media screen and (min-width: 781px) {
+  body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .strip { flex: none; max-height: 35vh; overflow-y: auto; }
+  .layout { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 11rem minmax(0, 1fr); }
+  .sections { overflow-y: auto; padding: 1.2rem 1rem 1rem 1.25rem; border-right: 1px solid var(--rule); }
+  main { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  main.split { grid-template-columns: clamp(14rem, 25vw, 20rem) minmax(0, 1fr); }
+  .picker, .reader { overflow-y: auto; }
+  main.split .reader { padding-top: .4rem; }
+}
+@media (max-width: 780px) {
+  .sections { position: sticky; top: 0; z-index: 4; background: var(--desk); padding: .55rem 1rem; overflow-x: auto; scrollbar-width: none; }
+  .project, .sections ul ul { display: none; }
+  .sections > ul { display: flex; gap: 1.1rem; white-space: nowrap; }
+  .reader { padding: .4rem 1.1rem 4rem; } .picker { border: 0; }
+  .reader .head, .picker .head { position: static; }
+  main.chosen .picker, main.split:not(.chosen) .reader { display: none; }
+  .back { display: inline-block; margin: .8rem 0 0; font-size: 14px; }
+}
+@media (max-width: 600px) { .strip-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="strip"><dl class="strip-row" id="strip"></dl>
+  <p class="offline" id="offline" role="status" hidden>Lost the connection, so this page may be out of date. Start <code>serve.py</code> again and it will reconnect.</p>
+</header>
+<div class="layout">
+  <nav class="sections" aria-label="Sections"><p class="project" id="project"></p><ul id="menu"></ul></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<script>
+const SECTIONS = [["now", "Where it stands"], ["question", "Question"], ["literature", "Literature"],
+  ["data", "Data"], ["method", "Method"], ["results", "Results"], ["discussion", "Discussion"]];
+const USE = [["high", "High use"], ["some", "Some use"], ["background", "Background"], ["none", "Not useful to us"], ["", "Not rated yet"]];
+const READ = { full: "Read in full", part: "Read in part", abstract: "Read the abstract only", record: "Not read, only checked that it exists" };
+const STATUS = { planned: "Planned", running: "Running", done: "Done", superseded: "Replaced" };
+const FOUND = { limits: "Limits the conclusions", open: "Still being checked", clear: "Checked, no effect found", handled: "Handled" };
+const ASSUMED = { "Not checked": "unchecked", "Partly checked": "partly", "Holds": "holds", "Doesn't hold": "fails" };
+const $ = id => document.getElementById(id);
+let paper = null, version = "", theme = "", opened = new Set(), view = "split", shown = null;
+try { if (localStorage.getItem("view") === "stream") view = "stream"; } catch {}
+
+/* Everything from files goes in as text, never as HTML. Only the Markdown function builds HTML, after escaping. */
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "html") node.innerHTML = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (k === "style") node.style.cssText = v;
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  node.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false && x !== ""));
+  return node;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const list = v => Array.isArray(v) ? v.map(String) : v ? [String(v)] : [];
+const sentence = s => { s = String(s ?? "").trim(); return s && !/[.?!)]$/.test(s) ? s + "." : s; };
+
+/* ---------- references ---------- */
+function find(id) {
+  const p = paper.papers.find(x => x.id === id);
+  if (p) return { where: "literature", entry: p, label: cite(p) };
+  const d = entries("data").find(x => x.id === id);
+  if (d) return { where: "data", entry: d, label: nameOf(d) };
+  const e = paper.experiments.find(x => x.id === id);
+  return e ? { where: "results", entry: e, label: nameOf(e) } : null;
+}
+function cite(p) {
+  const authors = list(p.fields.authors), last = a => a.trim().split(/\s+/).pop();
+  if (!authors.length) return p.fields.title || p.id;
+  const who = authors.length > 2 || /et al/.test(authors.join()) ? last(authors[0].replace(/\s*et al\.?/, "")) + " et al."
+    : authors.map(last).join(" and ");
+  return who + (p.fields.year ? ` ${p.fields.year}` : "");
+}
+const nameOf = e => e === paper.assumptions ? "Assumptions" : String(e.fields.name || e.id.replace(/-/g, " "));
+const href = r => `#/${r.where}/${encodeURIComponent(r.entry.id)}`;
+function refLink(id) {
+  const r = find(id);
+  return r ? el("a", { href: href(r) }, r.label) : el("span", { class: "missing" }, `${id} (not found)`);
+}
+const joined = ids => ids.flatMap((id, i) => i ? [", ", refLink(id)] : [refLink(id)]);
+function usedIn(id) {
+  const has = x => x && (x.text.includes(`[[${id}]]`) || list(x.fields.because_of).includes(id));
+  const out = [];
+  for (const [key, label] of SECTIONS) if (key !== "results" && has(paper[key])) out.push(el("a", { href: `#/${key}` }, label));
+  for (const e of [...entries("data"), ...paper.experiments]) if (e.id !== id && has(e)) out.push(refLink(e.id));
+  for (const p of paper.papers) if (p.id !== id && has(p)) out.push(refLink(p.id));
+  return out.flatMap((x, i) => i ? [", ", x] : [x]);
+}
+
+/* ---------- Markdown ---------- */
+function inline(text) {
+  const keep = [], hold = h => `\u0000${keep.push(h) - 1}\u0000`;
+  let s = text.replace(/\u0000/g, "").replace(/`([^`]+)`/g, (_, c) => hold(`<code>${esc(c)}</code>`));
+  s = s.replace(/\[\[([^\]]+)\]\]/g, (_, id) => hold(refLink(id.trim()).outerHTML));
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, path) => hold(`<img alt="${esc(alt)}" src="/figure?path=${encodeURIComponent(path)}">`));
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|#[^\s)]*)\)/g, (_, t, u) => hold(`<a href="${esc(u)}"${u[0] === "#" ? "" : ' target="_blank" rel="noopener"'}>${esc(t)}</a>`));
+  s = esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?!\w)/g, "$1<em>$2</em>");
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[i]);
+}
+/* A visual written for this study. It runs in a sandbox, so it can't reach this page or the network. */
+const VISUAL = /^!\[([^\]]*)\]\(([^)\s]+\.html)\)\s*$/, heights = {};
+function visual(title, path) {
+  const stamp = [...SECTIONS.map(s => paper[s[0]]), paper.assumptions, ...paper.papers, ...paper.findings, ...paper.experiments].find(e => e?.visuals?.[path])?.visuals[path];
+  return stamp ? `<figure class="chart visual"><figcaption>${esc(title)}</figcaption><iframe sandbox="allow-scripts" title="${esc(title)}" data-path="${esc(path)}" style="height:${heights[path] || 240}px" src="/visual?path=${encodeURIComponent(path)}&amp;v=${stamp}"></iframe></figure>` : "";
+}
+addEventListener("message", e => {
+  const frame = [...document.querySelectorAll(".visual iframe")].find(f => f.contentWindow === e.source), height = Number(e.data?.height);
+  if (frame && height > 0) frame.style.height = `${heights[frame.dataset.path] = Math.min(4000, height)}px`;
+});
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function markdown(text) {
+  const lines = text.split("\n"), out = [];
+  const starts = /^(#{1,4}\s|```|>|\s*([-*]|\d+\.)\s|\||!\[[^\]]*\]\([^)\s]+\.html\))/;
+  const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => inline(c.trim()));
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i]; let m;
+    if (!line.trim()) { i++; continue; }
+    if (line.startsWith("```")) {
+      const code = []; i++;
+      while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
+      i++; out.push(`<pre><code>${esc(code.join("\n"))}</code></pre>`);
+    } else if (m = line.match(/^(#{1,4})\s+(.*)/)) {
+      const n = Math.min(4, Math.max(2, m[1].length)); i++;
+      out.push(`<h${n} id="${slug(m[2])}">${inline(m[2])}</h${n}>`);
+    } else if (line.startsWith("|") && /^\|[\s:|-]+\|?\s*$/.test(lines[i + 1] || "")) {
+      const head = cells(line), rows = []; i += 2;
+      while (i < lines.length && lines[i].startsWith("|")) rows.push(cells(lines[i++]));
+      out.push(`<div class="table"><table><thead><tr>${head.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${
+        rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+    } else if (m = line.match(VISUAL)) {
+      i++; out.push(visual(m[1], m[2]));
+    } else if (line.startsWith(">")) {
+      const quote = [];
+      while (i < lines.length && lines[i].startsWith(">")) quote.push(lines[i++].replace(/^>\s?/, ""));
+      out.push(`<blockquote>${markdown(quote.join("\n"))}</blockquote>`);
+    } else if (m = line.match(/^(\s*)([-*]|\d+\.)\s+/)) {
+      const tag = /\d/.test(m[2]) ? "ol" : "ul", depth = m[1].length, items = [];
+      while (i < lines.length) {
+        const item = lines[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)/);
+        if (item && item[1].length <= depth) { if (item[1].length < depth) break; items.push([item[3]]); i++; }
+        else if (lines[i].trim() && /^\s+/.test(lines[i]) && items.length) items.at(-1).push(lines[i++].slice(depth + 2));
+        else break;
+      }
+      out.push(`<${tag}>${items.map(([first, ...rest]) => {
+        const nested = rest.findIndex(r => /^\s*([-*]|\d+\.)\s/.test(r)), cut = nested < 0 ? rest.length : nested;
+        return `<li>${inline([first, ...rest.slice(0, cut)].join(" "))}${cut < rest.length ? markdown(rest.slice(cut).join("\n")) : ""}</li>`;
+      }).join("")}</${tag}>`);
+    } else {
+      const para = [lines[i++]];
+      while (i < lines.length && lines[i].trim() && !starts.test(lines[i])) para.push(lines[i++]);
+      out.push(`<p>${inline(para.join(" "))}</p>`);
+    }
+  }
+  return out.join("");
+}
+const prose = text => el("div", { class: "prose", html: markdown(text) });
+function firstAndRest(text) {
+  // Visuals straight after the first paragraph go under the chart, where the stream doesn't fold them away
+  const cut = text.search(/\n\s*\n/), visuals = [];
+  let rest = cut < 0 ? "" : text.slice(cut).trim();
+  while (VISUAL.test(rest.split("\n")[0])) { const [line, ...after] = rest.split("\n"); visuals.push(line); rest = after.join("\n").trim(); }
+  return [cut < 0 ? text : text.slice(0, cut), rest, visuals.join("\n")];
+}
+
+/* ---------- charts ---------- */
+const tidy = v => v === null || v === undefined ? "" : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en") : String(+v.toFixed(Math.abs(v) < 0.1 ? 3 : 2));
+function ticks(max, min = 0) {
+  const raw = (max - min || 1) / 4, base = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * base).find(s => s >= raw), out = [];
+  for (let v = Math.floor(min / step) * step; ; v += step) { out.push(+v.toPrecision(10)); if (v >= max - 1e-9) return out; }
+}
+function logTicks(max, min) {
+  const out = [];
+  for (let e = Math.floor(Math.log10(min)); e <= Math.ceil(Math.log10(max)); e++) for (const m of [1, 2, 5]) out.push(+(m * 10 ** e).toPrecision(3));
+  return out.slice(Math.max(0, out.findLastIndex(t => t <= min)), out.findIndex(t => t >= max) + 1);
+}
+const svg = (tag, attrs, text) => {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+/* Labels on both sides. Numbers become a heatmap and words become coloured squares. */
+function cellGrid(c, names) {
+  const pick = (k, points = c.points) => [...new Set(points.map(p => p[k]))], words = c.points.some(p => typeof p.value !== "number");
+  const kinds = words ? [...new Set([...Object.keys(names || {}), ...pick("value").map(String)])] : [], coloured = kinds.filter(k => k !== String(c.outline));
+  if (coloured.length > 8) return [el("p", { class: "side" }, "Too many kinds of cell to tell apart. Use up to 8 different words.")];
+  const square = k => el("i", { class: `square ${k === null ? "empty" : k === String(c.outline) ? "outline" : ""}`, style: coloured.includes(k) && `--c:var(--s${coloured.indexOf(k) + 1})` });
+  const max = Math.max(...c.points.map(p => Math.abs(p.value) || 0)) || 1, none = String(c.empty || "No data"), said = k => String(names?.[k] ?? k);
+  const places = Math.max(...c.points.map(p => (tidy(+p.value || 0).split(".")[1] || "").length)), shown = v => v === 0 || max >= 1000 ? tidy(v) : v.toFixed(places);
+  let gaps = false;
+  const tables = pick("panel").map(name => {
+    const mine = c.points.filter(p => p.panel === name), xs = pick("x", mine), ys = pick("y", mine), at = new Map(mine.map(p => [JSON.stringify([p.x, p.y]), p.value]));
+    const cell = (x, y) => {
+      const v = at.get(JSON.stringify([x, y])), where = `${y}, ${x}: `;
+      if (v === undefined) { gaps = true; return el("td", { title: where + none }, square(null), el("span", { class: "hide" }, none)); }
+      if (words) return el("td", { title: where + said(v) }, square(String(v)), el("span", { class: "hide" }, said(v)));
+      return el("td", { title: where + [tidy(v), c.unit].filter(Boolean).join(" "), class: v === 0 && "zero",
+        style: v !== 0 && `background:color-mix(in oklab, #2b67ab ${(8 + 92 * Math.abs(v) / max).toFixed(0)}%, var(--paper))` }, shown(v));
+    };
+    const first = Math.min(12, Math.max(3.6, ...ys.map(y => y.length * .48 + .6)));
+    return el("div", { class: "cells-wrap" }, el("table", { class: `cells ${words ? "words" : ""}`, style: `--n:${xs.length};--first:${first}rem` }, name && el("caption", {}, name),
+      el("thead", {}, el("tr", {}, el("th", {}), xs.map(x => el("th", { scope: "col" }, x)))),
+      el("tbody", {}, ys.map(y => el("tr", {}, el("th", { scope: "row" }, y), xs.map(x => cell(x, y)))))));
+  });
+  return [words && el("div", { class: "squares" }, kinds.map(k => el("span", {}, square(k), said(k))), gaps && el("span", {}, square(null), none)), ...tables].filter(Boolean);
+}
+function chart(c, partial) {
+  const names = c.series && typeof c.series === "object" ? c.series : null;
+  const groups = names ? Object.keys(names) : [...new Set(c.points.map(p => p.group))];
+  const label = g => String(names?.[g] ?? g), panels = [...new Set(c.points.map(p => p.panel))];
+  let xs = [...new Set(c.points.map(p => p.x))];
+  if (xs.every(x => x !== "" && !isNaN(x))) xs.sort((a, b) => a - b);
+  const values = c.points.flatMap(p => [p.y, p.low, p.high]).filter(v => v != null);
+  const log = c.scale === "log" && values.length > 0 && Math.min(...values) > 0;
+  // Long recordings and training curves get a plain number axis and no dots
+  const dense = !["bar", "grid"].includes(c.kind) && xs.length > 40 && xs.every(x => x !== "" && !isNaN(x));
+  const fig = el("figure", { class: "chart" }, c.title && el("figcaption", {}, c.title),
+    el("div", { class: "unit" }, [c.unit, log && "Log scale", partial && "Partial results"].filter(Boolean).map(sentence).join(" ")));
+  if (!c.points.length) { fig.append(el("p", { class: "side" }, "No results in the file yet.")); return fig; }
+
+  if (c.kind === "grid") { fig.append(...cellGrid(c, names)); return fig; }
+  if (c.kind === "bar") {
+    const max = Math.max(...c.points.map(p => Math.abs(p.y))) || 1;
+    const places = Math.max(...c.points.map(p => (tidy(p.y).split(".")[1] || "").length));
+    for (const name of panels) {
+      if (name) fig.append(el("h4", { style: "font-size:13px;margin:.8rem 0 .4rem" }, name));
+      fig.append(el("div", { class: "hbar" }, c.points.filter(p => p.panel === name).flatMap(p => [el("span", {}, p.x),
+        el("div", {}, el("i", { style: `width:${Math.abs(p.y) / max * 80}%` }), el("b", {}, max < 1000 ? p.y.toFixed(places) : tidy(p.y)))])));
+    }
+    return fig;
+  }
+  if (groups.length > 8) { fig.append(el("p", { class: "side" }, "Too many lines to tell apart. Pick up to 8 with \"series\".")); return fig; }
+  const color = g => `var(--s${groups.indexOf(g) + 1})`;
+  if (groups.length > 1) fig.append(el("div", { class: "keys" }, groups.map(g => el("span", { style: `--c:${color(g)}` }, label(g)))));
+  const grid = el("div", { class: `panels ${panels.length > 1 && !dense ? "two" : ""}` }), tip = el("div", { class: "tip", hidden: true });
+  const top = log ? logTicks(Math.max(...values), Math.min(...values)) : ticks(Math.max(...values), Math.min(0, ...values));
+  const across = dense && ticks(+xs.at(-1), +xs[0]).filter(t => t >= +xs[0] && t <= +xs.at(-1)), byX = new Map();
+  for (const p of c.points) { const k = JSON.stringify([p.panel, p.x]); byX.set(k, [...(byX.get(k) || []), p]); }
+  fig.append(grid, tip);
+  for (const name of panels) {
+    const holder = el("div", { class: "panel" }, name && el("h4", {}, name));
+    grid.append(holder);
+    const draw = () => {
+      holder.querySelector("svg")?.remove();
+      const W = Math.max(220, holder.clientWidth), H = dense && panels.length > 1 ? 200 : panels.length > 1 ? 240 : 250, L = 30, R = 12, T = 8, B = c.x_label ? 42 : 26;
+      const lo = top[0], hi = top.at(-1), X = x => dense ? L + (W - L - R) * (x - xs[0]) / (xs.at(-1) - xs[0]) : L + 12 + (W - L - R - 24) * (xs.length > 1 ? xs.indexOf(x) / (xs.length - 1) : .5);
+      const Y = y => T + (H - T - B) * (1 - (log ? Math.log(y / lo) / Math.log(hi / lo) : (y - lo) / (hi - lo)));
+      const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", tabindex: 0,
+        "aria-label": `${[c.title, name].filter(Boolean).join(", ")}. ${dense ? "" : "Values are in the table below."}` });
+      for (const t of top) {
+        s.append(svg("line", { x1: L, x2: W - R, y1: Y(t), y2: Y(t), stroke: t === 0 ? "var(--axis)" : "var(--grid)" }));
+        s.append(svg("text", { x: L - 6, y: Y(t) + 4, "text-anchor": "end" }, tidy(t)));
+      }
+      for (const x of across || xs) s.append(svg("text", { x: X(x), y: H - B + 18, "text-anchor": "middle" }, isNaN(x) || x === "" ? x : (+x).toLocaleString("en")));
+      if (c.x_label) s.append(svg("text", { x: (L + W - R) / 2, y: H - 5, "text-anchor": "middle" }, c.x_label));
+      const cross = svg("line", { y1: T, y2: H - B, stroke: "var(--axis)", visibility: "hidden" });
+      s.append(cross);
+      const mine = c.points.filter(p => p.panel === name);
+      for (const g of groups) {
+        const pts = mine.filter(p => p.group === g).sort((a, b) => dense ? a.x - b.x : xs.indexOf(a.x) - xs.indexOf(b.x));
+        if (pts.length > 1 && pts.every(p => p.low != null && p.high != null))
+          s.append(svg("path", { fill: color(g), opacity: .1, d: "M" + [...pts.map(p => [X(p.x), Y(p.high)]), ...pts.toReversed().map(p => [X(p.x), Y(p.low)])].join("L") + "Z" }));
+        if (pts.length > 1) s.append(svg("polyline", { fill: "none", stroke: color(g), "stroke-width": !dense ? 2 : groups.length === 2 && g === groups[0] ? 4 : 1.4, "stroke-opacity": dense && groups.length === 2 && g === groups[0] ? .75 : 1, "stroke-linejoin": "round", "stroke-linecap": "round", points: pts.map(p => [X(p.x), Y(p.y)]).join(" ") }));
+        if (!dense) for (const p of pts) s.append(svg("circle", { cx: X(p.x), cy: Y(p.y), r: 4, fill: color(g), stroke: "var(--paper)", "stroke-width": 2 }));
+      }
+      let at = -1;
+      const show = i => {
+        at = Math.max(0, Math.min(xs.length - 1, i)); const x = xs[at];
+        cross.setAttribute("x1", X(x)); cross.setAttribute("x2", X(x)); cross.setAttribute("visibility", "visible");
+        const rows = (byX.get(JSON.stringify([name, x])) || []).filter(p => groups.includes(p.group)).sort((a, b) => b.y - a.y);
+        tip.replaceChildren(el("p", {}, [c.x_label, x].filter(v => v !== undefined).join(": ")), ...rows.map(p => el("p", { class: "k", style: `--c:${color(p.group)}` },
+          el("b", {}, tidy(p.y)), p.low != null && p.high != null ? ` (${tidy(p.low)} to ${tidy(p.high)}) ` : " ", label(p.group))));
+        tip.hidden = false;
+        const a = s.getBoundingClientRect(), f = fig.getBoundingClientRect(), left = a.left - f.left + X(x) * a.width / W;
+        tip.style.left = Math.max(0, left + 14 + tip.offsetWidth > f.width ? left - tip.offsetWidth - 14 : left + 14) + "px";
+        tip.style.top = a.top - f.top + 6 + "px";
+      };
+      const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+      s.addEventListener("pointermove", e => {
+        const px = (e.clientX - s.getBoundingClientRect().left) * W / s.getBoundingClientRect().width;
+        show(xs.reduce((best, x, i) => Math.abs(X(x) - px) < Math.abs(X(xs[best]) - px) ? i : best, 0));
+      });
+      s.addEventListener("pointerleave", hide); s.addEventListener("blur", hide); s.addEventListener("focus", () => { if (s.matches(":focus-visible")) show(at < 0 ? 0 : at); });
+      s.addEventListener("keydown", e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); show(at + d); } });
+      holder.append(s);
+    };
+    holder.draw = draw;
+  }
+  return fig;
+}
+function chartTable(c) {
+  if (c.points.length > 300) return el("p", { class: "side" }, `There are ${c.points.length.toLocaleString("en")} values, in ${c.file}.`);
+  const ci = c.points.some(p => p.low != null), panel = c.points.some(p => p.panel), group = c.points.some(p => p.group);
+  const head = [panel && "Panel", group && "Series", c.x_label || c.x, c.unit || c.y, ci && "Interval"].filter(Boolean);
+  return el("div", { class: "table" }, el("table", {}, el("thead", {}, el("tr", {}, head.map(h => el("th", {}, h)))),
+    el("tbody", {}, c.points.map(p => el("tr", {}, [panel && p.panel, group && String(c.series?.[p.group] ?? p.group), p.x, tidy(p.y), ci && (p.low != null ? `${tidy(p.low)} to ${tidy(p.high)}` : " ")]
+      .filter(v => v !== false).map(v => el("td", {}, v)))))));
+}
+
+/* ---------- entries ---------- */
+function more(key, label, ...kids) {
+  const d = el("details", { open: opened.has(key) }, el("summary", {}, label), ...kids);
+  d.addEventListener("toggle", () => d.open ? opened.add(key) : opened.delete(key));
+  return d;
+}
+const problems = e => e.problems.length > 0 && el("ul", { class: "problems" }, e.problems.map(p => el("li", {}, p)));
+function copyButton(id) {
+  const b = el("button", { class: "copy", type: "button", title: "Paste it in the chat to point Claude at this entry" }, "Copy reference");
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(id); b.textContent = `Copied ${id}`; } catch { b.textContent = id; }
+    setTimeout(() => b.textContent = "Copy reference", 2500);
+  });
+  return b;
+}
+function paperEntry(p) {
+  const f = p.fields, used = usedIn(p.id);
+  return el("article", { class: "entry", id: `e-${p.id}` },
+    el("h3", {}, f.title || p.id),
+    el("p", { class: "by" }, [cite(p), READ[f.read] || f.read].filter(Boolean).map(sentence).join(" ")),
+    prose(p.text),
+    problems(p),
+    el("p", { class: "side links" }, used.length > 0 && el("span", {}, "Used in ", used),
+      /^https?:\/\//.test(f.link || "") && el("a", { href: f.link, target: "_blank", rel: "noopener" }, "Open the paper"), copyButton(p.id)));
+}
+const ago = t => {
+  const m = Math.max(0, (Date.now() / 1000 - t) / 60);
+  return m < 1.5 ? "just now" : m < 90 ? `${Math.round(m)} minutes ago` : m < 2880 ? `${Math.round(m / 60)} hours ago` : `on ${new Date(t * 1000).toLocaleDateString("en", { month: "long", day: "numeric" })}`;
+};
+const day = d => { const t = new Date(`${String(d).slice(0, 10)}T12:00`); return isNaN(t) ? String(d || "") : t.toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" }); };
+/* Split view shows one entry whole. The stream folds what comes after the chart. */
+function experimentEntry(e, whole) {
+  const f = e.fields, [first, rest, visuals] = firstAndRest(e.text), used = usedIn(e.id), g = e.progress;
+  const partial = f.status === "running" || (g && g.done < g.of && f.status !== "superseded");
+  const newest = Math.max(g?.modified || 0, e.chart?.modified || 0);
+  const fold = (...kids) => whole ? el("div", { class: "rest" }, ...kids) : more(`e:${e.id}`, "Details", ...kids);
+  return el("article", { class: `entry ${f.status || ""}`, id: `e-${e.id}` },
+    el("div", { class: "top" }, el("span", { class: `state ${f.status || ""}` }, STATUS[f.status] || "No status"),
+      g && partial && el("span", { class: "state partial" }, `Partial, ${g.done} of ${g.of}`), f.date && el("span", {}, day(f.date)),
+      f.status === "running" && newest > 0 && el("span", {}, `Last result ${ago(newest)}`)),
+    el("h3", {}, f.question || nameOf(e)),
+    f.why && el("p", { class: "why" }, sentence(f.why)),
+    f.superseded_by && el("p", { class: "side", style: "margin-bottom:.8rem" }, el("b", {}, "Replaced by: "), joined(list(f.superseded_by))),
+    first && prose(first),
+    e.chart && chart(e.chart, partial),
+    visuals && prose(visuals),
+    e.waiting && el("p", { class: "side" }, sentence(e.waiting)),
+    problems(e),
+    fold(rest && prose(rest),
+      list(f.because_of).length > 0 && el("p", { class: "side" }, el("b", {}, "Run because of: "), joined(list(f.because_of))),
+      used.length > 0 && el("p", { class: "side" }, el("b", {}, "Used in: "), used),
+      f.source && el("p", { class: "side" }, el("b", {}, "Files: "), list(f.source).join(", ")),
+      el("p", { class: "side" }, copyButton(e.id)),
+      e.chart?.points.length > 0 && more(`t:${e.id}`, "Chart values as a table", chartTable(e.chart))));
+}
+/* Something found in the data, or the table of assumptions */
+function dataEntry(e) {
+  const f = e.fields, [first, rest, visuals] = firstAndRest(e.text), used = usedIn(e.id);
+  const body = e === paper.assumptions ? assumptionTable(prose(e.text)) : prose(first);
+  return el("article", { class: "entry", id: `e-${e.id}` },
+    f.status && el("div", { class: "top" }, el("span", { class: `state ${f.status}` }, FOUND[f.status] || f.status), f.date && el("span", {}, day(f.date))),
+    el("h3", { style: "margin-bottom:.6rem" }, f.title || (e === paper.assumptions ? "What the study takes for granted about its data" : nameOf(e))),
+    body, e.chart && chart(e.chart), e !== paper.assumptions && visuals && prose(visuals), problems(e),
+    e !== paper.assumptions && el("div", { class: "rest" }, rest && prose(rest)),
+    list(f.because_of).length > 0 && el("p", { class: "side" }, el("b", {}, "Checked because of: "), joined(list(f.because_of))),
+    used.length > 0 && el("p", { class: "side" }, el("b", {}, "Used in: "), used),
+    f.source && el("p", { class: "side" }, el("b", {}, "Files: "), list(f.source).join(", ")),
+    el("p", { class: "side" }, copyButton(e.id)),
+    e.chart?.points.length > 0 && e.chart.kind !== "grid" && more(`t:${e.id}`, "Chart values as a table", chartTable(e.chart)));
+}
+function assumptionTable(body) {
+  body.classList.add("assumptions");
+  for (const cell of body.querySelectorAll("td:nth-child(2)")) {
+    const kind = ASSUMED[cell.textContent];
+    if (kind) cell.replaceChildren(el("span", { class: `state ${kind}` }, cell.textContent));
+  }
+  return body;
+}
+function dataNote(e) {
+  if (e !== paper.assumptions) return FOUND[e.fields.status] || "No status";
+  const left = e.rows.filter(r => r[1] === "Not checked").length;
+  return left ? `${left} of ${e.rows.length} not checked` : `${e.rows.length} listed, all looked at`;
+}
+const when = e => String(e.fields.date || "") || new Date(e.modified * 1000).toISOString();
+const newestFirst = () => [...paper.experiments].sort((a, b) => (b.fields.status === "running") - (a.fields.status === "running") || when(b).localeCompare(when(a)) || a.id.localeCompare(b.id));
+
+/* ---------- sections ---------- */
+const EMPTY = {
+  now: "Ask Claude to write research/now.md with what is running and what comes next.",
+  question: "Start here. Tell Claude what you want to find out, and it will write research/question.md.",
+  literature: "No papers yet. Each one Claude reads gets a file in research/papers.",
+  data: "Nothing about the data yet. Ask Claude to look through it and write what it finds in research/data.",
+  method: "No method yet. It usually comes after the literature.",
+  results: "No experiments yet. Each one gets a file in research/experiments, before it runs.",
+  discussion: "Nothing to discuss yet. This fills in once results are in.",
+};
+function themeFilter() {
+  const themes = [...new Set(paper.papers.map(p => p.fields.theme).filter(Boolean))].sort();
+  if (!themes.includes(theme)) theme = "";
+  return themes.length > 0 && el("div", { class: "filter" }, el("label", { for: "theme" }, "Show"),
+    el("select", { id: "theme", onchange: e => { theme = e.target.value; render(true); $("theme").focus(); } },
+      el("option", { value: "" }, "All themes"), themes.map(t => el("option", { value: t, selected: t === theme }, t))));
+}
+/* The entries of a section in the order both views show them, as [heading, entries] pairs */
+function groups(section) {
+  if (section === "results") return [["", newestFirst()]];
+  if (section === "data") {
+    const order = Object.keys(FOUND), rank = e => (order.indexOf(e.fields.status) + 9) % 9;
+    return [["What stands out", [...paper.findings].sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id))],
+      ["What we're assuming", paper.assumptions ? [paper.assumptions] : []]].filter(g => g[1].length);
+  }
+  const known = USE.map(u => u[0]), level = p => known.includes(p.fields.usefulness || "") ? p.fields.usefulness || "" : "";
+  return USE.map(([key, label]) => [label, paper.papers.filter(p => level(p) === key && (!theme || p.fields.theme === theme))
+    .sort((a, b) => (b.fields.year || 0) - (a.fields.year || 0))]).filter(g => g[1].length);
+}
+const LISTED = { literature: ["papers", paperEntry, "Papers"], data: ["findings", dataEntry, "Findings"], results: ["experiments", experimentEntry, "Experiments"] };
+const entries = section => section === "data" && paper.assumptions ? [...paper.findings, paper.assumptions] : paper[LISTED[section][0]];
+const heading = (label, items) => label && el("h2", { class: "group" }, label, " ", paper.papers.includes(items[0]) && el("small", {}, items.length === 1 ? "1 paper" : `${items.length} papers`));
+const link = (section, id) => `#/${section}${id ? `/${encodeURIComponent(id)}` : ""}`;
+const summary = section => section !== "results" && paper[section] ? [prose(paper[section].text), paper[section].chart && chart(paper[section].chart), problems(paper[section])].filter(Boolean) : [];
+
+function toggle(section) {
+  return el("div", { class: "toggle", role: "group", "aria-label": "View" }, [["split", "Split view"], ["stream", "Stream"]].map(([key, label]) =>
+    el("button", { type: "button", "aria-pressed": String(view === key), onclick: () => {
+      if (view === key) return;
+      // Stay on the entry being read. On a phone the switch is only at the top of the page, so start from there.
+      const box = scroller(document.querySelector(".reader")), head = document.querySelector(".head").getBoundingClientRect();
+      const id = box === document.scrollingElement ? null : view === "split" ? shown
+        : box.scrollTop === landed ? route().id : reading(".entry", head.bottom + 40)?.id.slice(2);
+      view = key; try { localStorage.setItem("view", key); } catch {}
+      history.replaceState(null, "", link(section, id));
+      render(false); document.querySelector(".toggle [aria-pressed=true]").focus({ preventScroll: true });
+    } }, label)));
+}
+function stream(section, title) {
+  return [el("div", { class: "reader stream", tabindex: -1 }, el("div", { class: "head" }, el("h1", {}, title), toggle(section)),
+    summary(section), section === "literature" && themeFilter(),
+    groups(section).flatMap(([label, items]) => [heading(label, items), ...items.map(e => LISTED[section][1](e))]))];
+}
+function row(section, id, title, note, e) {
+  return el("a", { href: link(section, id), "aria-current": id === shown && "true", class: e?.fields.status === "superseded" ? "old" : "" }, title,
+    note && el("small", {}, note), e?.problems.length > 0 && el("small", { class: "missing" }, "Something is missing"));
+}
+function note(e) {
+  const f = e.fields, g = e.progress, count = g && `${g.done} of ${g.of}`;
+  if (f.status === "running") return count ? `Running, ${count}` : "Running";
+  if (f.status !== "done") return STATUS[f.status] || "No status";
+  return g && g.done < g.of ? `Partial, ${count}` : day(f.date);
+}
+function split(section, title, id, keepPlace) {
+  const [, entry, label] = LISTED[section], all = entries(section), filter = section === "literature" && themeFilter(), sets = groups(section), order = sets.flatMap(g => g[1]);
+  const top = summary(section), has = x => all.some(e => e.id === x);
+  // With nothing picked, results open on the newest one and stay on it when a newer one arrives
+  shown = has(id) ? id : top.length ? null : keepPlace && has(shown) ? shown : order[0]?.id;
+  const name = e => section === "literature" ? cite(e) : nameOf(e), at = order.findIndex(e => e.id === shown), e = all.find(x => x.id === shown);
+  const before = order[at - 1], after = shown && at < 0 ? null : order[at + 1];
+  const picker = el("div", { class: "picker", role: "navigation", "aria-label": label }, el("div", { class: "head" }, el("h1", {}, title), toggle(section)),
+    top.length > 0 && row(section, null, "Summary", section === "data" ? "What was recorded" : "What the papers add up to"), filter,
+    sets.flatMap(([label, items]) => [heading(label, items), ...items.map(e => section !== "literature" ? row(section, e.id, nameOf(e), section === "data" ? dataNote(e) : note(e), e) : row(section, e.id, e.fields.title || e.id, cite(e), e))]));
+  picker.addEventListener("keydown", ev => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[ev.key], rows = [...picker.querySelectorAll("a")], next = rows[rows.indexOf(ev.target) + step];
+    if (step && ev.target.matches("a")) { ev.preventDefault(); if (next) location.replace(next.href); }
+  });
+  return [picker, el("div", { class: "reader", tabindex: -1 }, el("a", { class: "back", href: link(section) }, "Back to the list"),
+    e ? entry(e, true) : el("div", { class: "entry" }, top),
+    (before || after) && el("div", { class: "pager" }, before ? el("a", { href: link(section, before.id) }, `Previous: ${name(before)}`) : el("span"),
+      after && el("a", { href: link(section, after.id) }, `Next: ${name(after)}`)))];
+}
+function route() {
+  const [, section, id] = location.hash.match(/^#\/([a-z]+)(?:\/(.+))?$/) || [];
+  return { section: SECTIONS.some(s => s[0] === section) ? section : "now", id: id && decodeURIComponent(id) };
+}
+function strip() {
+  const running = paper.experiments.filter(e => e.fields.status === "running");
+  const last = newestFirst().find(e => e.fields.status === "done"), next = paper.now?.fields.next;
+  const box = (label, ...kids) => el("div", {}, el("dt", {}, label), el("dd", {}, ...kids));
+  $("strip").replaceChildren(
+    box("Running now", running.length ? running.map(e => el("div", {}, refLink(e.id), e.progress && [
+      el("div", { class: "bar", role: "progressbar", "aria-label": nameOf(e), "aria-valuenow": e.progress.done, "aria-valuemax": e.progress.of }, el("i", { style: `width:${Math.min(100, 100 * e.progress.done / (e.progress.of || 1))}%` })),
+      `${e.progress.done} of ${e.progress.of} done${e.progress.modified ? `, last ${ago(e.progress.modified)}` : ""}`])) : "Nothing"),
+    box("Latest result", last ? refLink(last.id) : "None yet"),
+    box("Next", next ? String(next) : "Not decided"));
+}
+function menu(section) {
+  const sub = LISTED[section] && view === "split" ? [] : section === "results" ? newestFirst().map(e => el("a", { href: link(section, e.id), class: e.fields.status === "superseded" ? "old" : "" }, nameOf(e)))
+    : section === "data" ? groups("data").flatMap(g => g[1]).map(e => el("a", { href: link(section, e.id) }, nameOf(e)))
+    : [...$("main").querySelectorAll(".prose > h2")].filter(h => !h.closest(".entry")).map(h => el("a", { href: `#/${section}/${h.id}` }, h.textContent));
+  $("menu").replaceChildren(...SECTIONS.map(([key, label]) => el("li", {}, el("a", { href: `#/${key}`, "aria-current": key === section && "page" }, label),
+    key === section && sub.length > 1 && el("ul", {}, sub.map(a => el("li", {}, a))))));
+  const nav = $("menu").parentNode;
+  if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = $("menu").querySelector("[aria-current]").offsetLeft - 16;
+}
+const redraw = () => document.querySelectorAll(".panel").forEach(p => p.draw());
+/* On a wide screen the list and the reader scroll on their own. On a phone the whole page does. */
+const scroller = n => n && getComputedStyle(n).overflowY === "auto" ? n : document.scrollingElement;
+const visible = n => n && n.offsetParent !== null;
+const reading = (what, line = innerHeight / 2) => [...document.querySelectorAll(what.split(",").map(w => `.reader ${w}`).join())].filter(n => n.id && visible(n) && n.getBoundingClientRect().top < line).at(-1);
+let drawn = "", listTop = 0, landed = 0;
+function render(keepPlace) {
+  const { section, id } = route(), title = SECTIONS.find(s => s[0] === section)[1], main = $("main"), same = drawn === section;
+  if (id && !keepPlace && theme && section === "literature" && paper.papers.some(p => p.id === id && p.fields.theme !== theme)) theme = "";
+  $("project").textContent = paper.project; document.title = `${title}, ${paper.project}`;
+  // While results come in, keep the entry being read where it is on screen
+  const y = scroller(document.querySelector(".reader")).scrollTop, spot = keepPlace && y > 0 && reading(".entry,.prose > [id]");
+  const place = spot && { id: spot.id, top: spot.getBoundingClientRect().top };
+  const list = document.querySelector(".picker"), inList = document.activeElement.closest(".picker a");
+  if (visible(list)) listTop = scroller(list).scrollTop;
+
+  const listed = paper.exists && LISTED[section] && entries(section).length > 0;
+  main.className = listed && view === "split" ? "split" : "";
+  main.replaceChildren(...(listed ? view === "split" ? split(section, title, id, keepPlace) : stream(section, title)
+    : [el("div", { class: "reader", tabindex: -1 }, el("div", { class: "head" }, el("h1", {}, title)),
+      !paper.exists ? el("p", {}, `There is no research folder in ${paper.project} yet. Ask Claude to start one, and it will show up here.`)
+        : paper[section]?.text !== undefined ? summary(section) : null,
+      paper.exists && (LISTED[section] || !paper[section]) && el("p", {}, EMPTY[section]))]));
+  if (listed && view === "split" && id) main.classList.add("chosen");
+  strip(); menu(section); redraw(); drawn = section;
+
+  const reader = main.querySelector(".reader"), picker = main.querySelector(".picker"), box = scroller(reader), current = picker?.querySelector("[aria-current]");
+  const target = id && (view === "split" && $(`e-${id}`) ? null : $(`e-${id}`) || $(id));
+  if (keepPlace) box.scrollTop = place && $(place.id) ? box.scrollTop + $(place.id).getBoundingClientRect().top - place.top : y;
+  else { if (target) target.scrollIntoView(); else box.scrollTop = 0; landed = box.scrollTop; }
+  if (visible(picker)) {
+    scroller(picker).scrollTop = same ? listTop : 0;
+    if (!keepPlace && scroller(picker) === picker) current?.scrollIntoView({ block: "nearest" });
+  }
+  if (inList && visible(current)) current.focus({ preventScroll: true }); else if (document.activeElement === document.body) reader.focus({ preventScroll: true });
+}
+async function refresh() {
+  let reply, next;
+  try { reply = await fetch(`/api/paper?seen=${version}`); if (reply.status === 200) next = await reply.json(); } catch { reply = null; }
+  $("offline").hidden = Boolean(reply?.ok);
+  setTimeout(refresh, 1500);
+  if (next) { const first = !paper; paper = next; version = reply.headers.get("X-Version"); render(!first); }
+}
+addEventListener("hashchange", () => paper && render(false));
+let resizing; addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(redraw, 120); });
+refresh();
+</script>
+</body>
+</html>

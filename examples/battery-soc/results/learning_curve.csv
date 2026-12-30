@@ -1,0 +1,41 @@
+cell,method,n_files,mean,lo,hi
+LG HG2,pretrained,1,3.3581,2.952,3.9656
+LG HG2,pretrained,2,2.5427,2.1126,3.0122
+LG HG2,pretrained,4,1.4533,1.1619,1.8785
+LG HG2,pretrained,8,1.2677,1.1316,1.4119
+LG HG2,gru_head,1,2.3644,1.9419,2.8716
+LG HG2,gru_head,2,2.2419,1.8098,2.7182
+LG HG2,gru_head,4,1.722,1.4453,2.0475
+LG HG2,gru_head,8,1.7495,1.5174,1.9811
+LG HG2,scratch,1,9.1367,7.6201,11.2182
+LG HG2,scratch,2,8.0681,7.2145,8.8362
+LG HG2,scratch,4,3.3326,2.5493,4.5631
+LG HG2,scratch,8,1.8982,1.7421,2.0504
+LG HG2,fnn,1,8.8724,7.4135,10.6664
+LG HG2,fnn,2,6.7159,5.9058,7.7859
+LG HG2,fnn,4,4.866,4.0079,6.1153
+LG HG2,fnn,8,2.5388,2.2348,2.866
+Panasonic,pretrained,1,7.2051,5.6189,9.3434
+Panasonic,pretrained,2,3.6557,2.8509,4.6323
+Panasonic,pretrained,4,2.7141,1.9529,3.6812
+Panasonic,pretrained,8,1.9544,1.377,2.6553
+Panasonic,gru_head,1,4.5211,3.5312,5.7909
+Panasonic,gru_head,2,4.2429,3.5839,4.9607
+Panasonic,gru_head,4,3.3023,2.5797,4.0973
+Panasonic,gru_head,8,3.2044,2.5834,3.9196
+Panasonic,scratch,1,14.3009,11.9966,17.2513
+Panasonic,scratch,2,8.407,6.9609,9.9316
+Panasonic,scratch,4,4.8124,3.6822,6.1897
+Panasonic,scratch,8,3.3969,2.7705,4.0649
+Panasonic,fnn,1,9.3107,7.8256,11.3753
+Panasonic,fnn,2,8.4261,7.6889,9.1767
+Panasonic,fnn,4,3.8923,3.2153,4.4991
+Panasonic,fnn,8,3.8555,3.2788,4.5077
+LG HG2,best_ekf,1,7.4925,5.8841,9.4163
+LG HG2,best_ekf,2,2.1668,1.6236,2.7715
+LG HG2,best_ekf,4,1.8923,1.5298,2.3067
+LG HG2,best_ekf,8,1.9986,1.5536,2.4778
+Panasonic,best_ekf,1,6.2726,5.2835,7.2979
+Panasonic,best_ekf,2,3.8171,2.8205,4.9821
+Panasonic,best_ekf,4,3.0954,2.0735,4.2065
+Panasonic,best_ekf,8,3.8755,2.4291,5.7072

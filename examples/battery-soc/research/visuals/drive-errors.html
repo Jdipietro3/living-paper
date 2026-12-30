@@ -1,0 +1,54 @@
+<meta name="data" content="results/drive_errors.csv">
+<style>
+  figure { margin: 0 0 1rem; } figcaption { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .note { font-size: 13px; color: var(--graphite); margin: 0 0 .7rem; }
+  #tip { position: absolute; pointer-events: none; background: var(--paper); border: 1px solid var(--axis); border-radius: 4px; padding: .3rem .55rem; font-size: 13px; white-space: nowrap; }
+</style>
+<p class="note">SoC RMSE after 20 minutes, %, at 8 real files. Each dot is one test drive. The box holds the middle half of the drives and the line in it is the median.</p>
+<div id="plots"></div><div id="tip" hidden></div>
+<script>
+const rows = data["results/drive_errors.csv"], tip = document.getElementById("tip"), plots = document.getElementById("plots");
+// Same colours as the learning curve above
+const methods = [["pretrained", "Pretrained, 835k", 1], ["gru_head", "Pretrained, 19k", 4], ["best_ekf", "Best Kalman filter", 3], ["scratch", "From scratch, 835k", 2], ["fnn", "Published network", 5]];
+const quantile = (v, q) => { const i = (v.length - 1) * q, k = Math.floor(i); return v[k] + (v[Math.min(k + 1, v.length - 1)] - v[k]) * (i - k); };
+function add(parent, tag, attrs, text) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text !== undefined) n.textContent = text;
+  parent.append(n); return n;
+}
+function draw() {
+  plots.replaceChildren(); tip.hidden = true;
+  const W = Math.max(280, document.body.clientWidth), narrow = W < 480, L = narrow ? 8 : 130, R = 14, rowH = narrow ? 48 : 36, top = 6, max = 13;
+  const X = v => L + (W - L - R) * v / max;
+  for (const cell of ["LG HG2", "Panasonic"]) {
+    const fig = document.createElement("figure"), cap = document.createElement("figcaption"), bottom = top + rowH * methods.length;
+    const mine = rows.filter(r => r.cell === cell);
+    cap.textContent = `${cell}, ${mine.length / methods.length} test drives`; fig.append(cap); plots.append(fig);
+    const s = add(fig, "svg", { viewBox: `0 0 ${W} ${bottom + 20}`, width: W, height: bottom + 20, role: "img", "aria-label": `Boxplot of the error on each ${cell} test drive for five methods` });
+    for (let t = 0; t <= 12; t += 2) {
+      add(s, "line", { x1: X(t), x2: X(t), y1: top, y2: bottom, stroke: t ? "var(--grid)" : "var(--axis)" });
+      add(s, "text", { x: X(t), y: bottom + 16, "text-anchor": "middle" }, t);
+    }
+    methods.forEach(([key, name, colour], i) => {
+      const drives = mine.filter(r => r.method === key), v = drives.map(r => r.error).sort((a, b) => a - b), y = top + rowH * i + (narrow ? 32 : rowH / 2), c = `var(--s${colour})`;
+      const [q1, median, q3] = [.25, .5, .75].map(q => quantile(v, q));
+      add(s, "text", narrow ? { x: L + 4, y: y - 15 } : { x: L - 10, y: y + 4, "text-anchor": "end" }, name);
+      add(s, "line", { x1: X(v[0]), x2: X(v.at(-1)), y1: y, y2: y, stroke: c, "stroke-width": 1.5, opacity: .6 });
+      add(s, "rect", { x: X(q1), width: X(q3) - X(q1), y: y - 9, height: 18, rx: 3, fill: c, "fill-opacity": .22, stroke: c, "stroke-width": 1.5 });
+      drives.forEach((r, k) => {
+        const dot = add(s, "circle", { cx: X(r.error), cy: y + (k % 3 - 1) * 4, r: 3, fill: c, stroke: "var(--paper)" });
+        const hit = add(s, "circle", { cx: X(r.error), cy: y + (k % 3 - 1) * 4, r: 8, fill: "transparent" });
+        hit.onpointerenter = () => {
+          tip.textContent = `${r.pattern} at ${r.temperature}: ${r.error.toFixed(2)}%`; tip.hidden = false; dot.setAttribute("r", 5);
+          const b = dot.getBoundingClientRect();
+          tip.style.left = Math.max(0, Math.min(b.left + 12, W - tip.offsetWidth)) + "px"; tip.style.top = b.top + scrollY - 34 + "px";
+        };
+        hit.onpointerleave = () => { tip.hidden = true; dot.setAttribute("r", 3); };
+      });
+      add(s, "line", { x1: X(median), x2: X(median), y1: y - 9, y2: y + 9, stroke: "var(--ink)", "stroke-width": 2 });
+    });
+  }
+}
+draw(); addEventListener("resize", draw);
+</script>

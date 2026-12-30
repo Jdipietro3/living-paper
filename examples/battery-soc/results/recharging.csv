@@ -1,0 +1,4 @@
+method,rmse
+Drive data only,2.2
+Drive and charging data,2.18
+Scheduled EKF,2.9

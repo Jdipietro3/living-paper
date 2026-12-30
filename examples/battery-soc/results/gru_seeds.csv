@@ -1,0 +1,7 @@
+seed,cell,rmse
+Seed 1,"LG HG2, 1 real file",2.44
+Seed 2,"LG HG2, 1 real file",2.15
+Seed 3,"LG HG2, 1 real file",2.51
+Seed 1,"Panasonic, 1 real file",3.68
+Seed 2,"Panasonic, 1 real file",4.94
+Seed 3,"Panasonic, 1 real file",4.95

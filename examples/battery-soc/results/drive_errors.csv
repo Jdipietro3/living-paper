@@ -1,0 +1,146 @@
+cell,method,pattern,temperature,error
+LG HG2,pretrained,HWFET,0 °C,1.239
+LG HG2,pretrained,LA92,0 °C,1.512
+LG HG2,pretrained,M1,0 °C,1.423
+LG HG2,pretrained,M2,0 °C,1.256
+LG HG2,pretrained,M4,0 °C,1.3
+LG HG2,pretrained,M5,0 °C,1.037
+LG HG2,pretrained,M6,0 °C,1.177
+LG HG2,pretrained,M7,0 °C,1.549
+LG HG2,pretrained,M8,0 °C,1.34
+LG HG2,pretrained,UDDS,0 °C,1.047
+LG HG2,pretrained,US06,0 °C,1.942
+LG HG2,pretrained,US06,10 °C,1.302
+LG HG2,pretrained,US06,25 °C,0.993
+LG HG2,pretrained,US06,40 °C,0.581
+LG HG2,pretrained,US06,−10 °C,1.316
+LG HG2,pretrained,US06,−20 °C,1.272
+LG HG2,gru_head,HWFET,0 °C,2.34
+LG HG2,gru_head,LA92,0 °C,1.864
+LG HG2,gru_head,M1,0 °C,2.13
+LG HG2,gru_head,M2,0 °C,1.653
+LG HG2,gru_head,M4,0 °C,1.353
+LG HG2,gru_head,M5,0 °C,1.091
+LG HG2,gru_head,M6,0 °C,1.472
+LG HG2,gru_head,M7,0 °C,2.181
+LG HG2,gru_head,M8,0 °C,1.463
+LG HG2,gru_head,UDDS,0 °C,1.097
+LG HG2,gru_head,US06,0 °C,2.469
+LG HG2,gru_head,US06,10 °C,2.104
+LG HG2,gru_head,US06,25 °C,1.522
+LG HG2,gru_head,US06,40 °C,1.026
+LG HG2,gru_head,US06,−10 °C,2.45
+LG HG2,gru_head,US06,−20 °C,1.78
+LG HG2,best_ekf,HWFET,0 °C,1.812
+LG HG2,best_ekf,LA92,0 °C,1.196
+LG HG2,best_ekf,M1,0 °C,3.589
+LG HG2,best_ekf,M2,0 °C,2.485
+LG HG2,best_ekf,M4,0 °C,0.792
+LG HG2,best_ekf,M5,0 °C,1.931
+LG HG2,best_ekf,M6,0 °C,1.04
+LG HG2,best_ekf,M7,0 °C,2.139
+LG HG2,best_ekf,M8,0 °C,0.968
+LG HG2,best_ekf,UDDS,0 °C,0.603
+LG HG2,best_ekf,US06,0 °C,1.819
+LG HG2,best_ekf,US06,10 °C,1.683
+LG HG2,best_ekf,US06,25 °C,2.934
+LG HG2,best_ekf,US06,40 °C,2.019
+LG HG2,best_ekf,US06,−10 °C,3.216
+LG HG2,best_ekf,US06,−20 °C,3.752
+LG HG2,scratch,HWFET,0 °C,2.378
+LG HG2,scratch,LA92,0 °C,2.0
+LG HG2,scratch,M1,0 °C,2.087
+LG HG2,scratch,M2,0 °C,2.053
+LG HG2,scratch,M4,0 °C,2.216
+LG HG2,scratch,M5,0 °C,1.466
+LG HG2,scratch,M6,0 °C,1.467
+LG HG2,scratch,M7,0 °C,2.188
+LG HG2,scratch,M8,0 °C,1.89
+LG HG2,scratch,UDDS,0 °C,1.666
+LG HG2,scratch,US06,0 °C,2.152
+LG HG2,scratch,US06,10 °C,2.09
+LG HG2,scratch,US06,25 °C,1.481
+LG HG2,scratch,US06,40 °C,1.264
+LG HG2,scratch,US06,−10 °C,2.012
+LG HG2,scratch,US06,−20 °C,1.963
+LG HG2,fnn,HWFET,0 °C,3.809
+LG HG2,fnn,LA92,0 °C,2.691
+LG HG2,fnn,M1,0 °C,3.717
+LG HG2,fnn,M2,0 °C,3.044
+LG HG2,fnn,M4,0 °C,2.654
+LG HG2,fnn,M5,0 °C,2.077
+LG HG2,fnn,M6,0 °C,2.15
+LG HG2,fnn,M7,0 °C,3.453
+LG HG2,fnn,M8,0 °C,2.431
+LG HG2,fnn,UDDS,0 °C,2.146
+LG HG2,fnn,US06,0 °C,2.499
+LG HG2,fnn,US06,10 °C,2.433
+LG HG2,fnn,US06,25 °C,1.88
+LG HG2,fnn,US06,40 °C,1.801
+LG HG2,fnn,US06,−10 °C,1.82
+LG HG2,fnn,US06,−20 °C,2.013
+Panasonic,pretrained,C1,0 °C,4.394
+Panasonic,pretrained,C2,0 °C,4.264
+Panasonic,pretrained,C3,0 °C,0.964
+Panasonic,pretrained,C4,0 °C,1.628
+Panasonic,pretrained,HWFET,0 °C,1.417
+Panasonic,pretrained,LA92,0 °C,1.527
+Panasonic,pretrained,NN,0 °C,1.455
+Panasonic,pretrained,UDDS,0 °C,1.289
+Panasonic,pretrained,US06,0 °C,0.958
+Panasonic,pretrained,US06,10 °C,2.007
+Panasonic,pretrained,US06,25 °C,1.28
+Panasonic,pretrained,US06,−10 °C,1.044
+Panasonic,pretrained,US06,−20 °C,3.181
+Panasonic,gru_head,C1,0 °C,5.728
+Panasonic,gru_head,C2,0 °C,5.592
+Panasonic,gru_head,C3,0 °C,2.223
+Panasonic,gru_head,C4,0 °C,3.342
+Panasonic,gru_head,HWFET,0 °C,3.607
+Panasonic,gru_head,LA92,0 °C,2.658
+Panasonic,gru_head,NN,0 °C,2.302
+Panasonic,gru_head,UDDS,0 °C,2.44
+Panasonic,gru_head,US06,0 °C,2.391
+Panasonic,gru_head,US06,10 °C,2.32
+Panasonic,gru_head,US06,25 °C,2.147
+Panasonic,gru_head,US06,−10 °C,2.373
+Panasonic,gru_head,US06,−20 °C,4.534
+Panasonic,best_ekf,C1,0 °C,6.839
+Panasonic,best_ekf,C2,0 °C,6.248
+Panasonic,best_ekf,C3,0 °C,1.418
+Panasonic,best_ekf,C4,0 °C,3.501
+Panasonic,best_ekf,HWFET,0 °C,2.531
+Panasonic,best_ekf,LA92,0 °C,1.962
+Panasonic,best_ekf,NN,0 °C,2.268
+Panasonic,best_ekf,UDDS,0 °C,1.747
+Panasonic,best_ekf,US06,0 °C,3.96
+Panasonic,best_ekf,US06,10 °C,1.834
+Panasonic,best_ekf,US06,25 °C,1.343
+Panasonic,best_ekf,US06,−10 °C,3.957
+Panasonic,best_ekf,US06,−20 °C,12.773
+Panasonic,scratch,C1,0 °C,4.829
+Panasonic,scratch,C2,0 °C,5.99
+Panasonic,scratch,C3,0 °C,2.845
+Panasonic,scratch,C4,0 °C,4.271
+Panasonic,scratch,HWFET,0 °C,3.402
+Panasonic,scratch,LA92,0 °C,3.152
+Panasonic,scratch,NN,0 °C,2.885
+Panasonic,scratch,UDDS,0 °C,4.331
+Panasonic,scratch,US06,0 °C,2.685
+Panasonic,scratch,US06,10 °C,2.549
+Panasonic,scratch,US06,25 °C,1.517
+Panasonic,scratch,US06,−10 °C,1.714
+Panasonic,scratch,US06,−20 °C,3.989
+Panasonic,fnn,C1,0 °C,4.139
+Panasonic,fnn,C2,0 °C,4.753
+Panasonic,fnn,C3,0 °C,4.053
+Panasonic,fnn,C4,0 °C,4.024
+Panasonic,fnn,HWFET,0 °C,3.27
+Panasonic,fnn,LA92,0 °C,2.769
+Panasonic,fnn,NN,0 °C,2.341
+Panasonic,fnn,UDDS,0 °C,3.822
+Panasonic,fnn,US06,0 °C,6.332
+Panasonic,fnn,US06,10 °C,3.016
+Panasonic,fnn,US06,25 °C,2.12
+Panasonic,fnn,US06,−10 °C,4.886
+Panasonic,fnn,US06,−20 °C,4.596

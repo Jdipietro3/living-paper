@@ -1,0 +1,11 @@
+cell,model,rmse
+"LG HG2, 8 real files",Full model (transformer and GRU),1.8982
+"LG HG2, 8 real files",No feedback,1.8573
+"LG HG2, 8 real files",GRU alone,1.8188
+"LG HG2, 8 real files",GRU in place of the transformer,1.9089
+"LG HG2, 8 real files",7-parameter linear observer,8.2638
+"Panasonic, 8 real files",Full model (transformer and GRU),3.3969
+"Panasonic, 8 real files",No feedback,2.2952
+"Panasonic, 8 real files",GRU alone,2.3407
+"Panasonic, 8 real files",GRU in place of the transformer,2.8739
+"Panasonic, 8 real files",7-parameter linear observer,8.6559

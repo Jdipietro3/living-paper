@@ -1,0 +1,8 @@
+{
+  "name": "research-interface",
+  "description": "The living-paper plugin, installed from this folder.",
+  "owner": { "name": "research-interface" },
+  "plugins": [
+    { "name": "living-paper", "source": "./", "description": "Runs a research project as a paper that stays up to date while the work happens." }
+  ]
+}

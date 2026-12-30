@@ -1,0 +1,7 @@
+variant,rmse
+"Cap 0.05%/s, no memory",6.1531
+"Cap 0.2%/s, no memory",4.3391
+"Cap 0.05%/s, GRU",5.7511
+"Cap 0.2%/s, GRU",4.0542
+"Cap 0.2%/s, GRU, no circuit features",3.775
+EKF on the same windows,3.42

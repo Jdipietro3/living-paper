@@ -1,0 +1,30 @@
+<meta name="data" content="results/mixed_blocks.csv">
+<style>
+  .note { font-size: 13px; color: var(--graphite); margin: 0 0 .7rem; }
+  .keys { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; font-size: 13px; margin-bottom: .7rem; }
+  .keys i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .4rem; vertical-align: -1px; }
+  .row { display: grid; grid-template-columns: 2.2rem 1fr; align-items: center; margin-bottom: 5px; font-size: 13px; color: var(--graphite); }
+  .bar { position: relative; height: 26px; }
+  .bar span { position: absolute; top: 0; bottom: 0; border-radius: 3px; border-right: 2px solid var(--paper); overflow: hidden; font-size: 12px; line-height: 26px; text-align: center; color: var(--ink); }
+  .axis { position: relative; height: 1.3rem; font-size: 12px; } .axis b { position: absolute; font-weight: 400; transform: translateX(-50%); }
+</style>
+<p class="note">LG HG2 at 25 °C. Each block shows which standard pattern that part of the drive matches, a minute at a time.</p>
+<div class="keys" id="keys"></div><div id="rows"></div>
+<div class="row"><span></span><div class="axis" id="axis"></div></div>
+<script>
+const blocks = data["results/mixed_blocks.csv"], longest = Math.max(...blocks.map(b => b.start + b.minutes));
+// US06 is the pattern kept for testing, so it gets the test colour and the rest stay quiet
+const look = { US06: ["var(--s2)", "US06, the pattern held back for testing"], UDDS: ["#2f4a68", "UDDS"], LA92: ["#3f5f57", "LA92"], HWFET: ["#544a6e", "HWFET"], none: ["var(--wash)", "Joins and minutes with no clear match"] };
+const make = (tag, parent, style, text) => { const n = document.createElement(tag); n.style.cssText = style || ""; if (text) n.textContent = text; parent.append(n); return n; };
+const at = id => document.getElementById(id);
+for (const k in look) { const s = make("span", at("keys")); make("i", s, `background:${look[k][0]}`); s.append(look[k][1]); }
+for (const drive of new Set(blocks.map(b => b.drive))) {
+  const row = make("div", at("rows")); row.className = "row"; make("span", row, "", drive);
+  const bar = make("div", row); bar.className = "bar";
+  for (const b of blocks.filter(b => b.drive === drive)) {
+    const n = make("span", bar, `left:${100 * b.start / longest}%;width:${100 * b.minutes / longest}%;background:${look[b.pattern][0]}${b.pattern === "US06" ? ";color:#1b0f08;font-weight:600" : ""}`, b.pattern !== "none" && b.minutes > 8 && innerWidth > 560 ? b.pattern : "");
+    n.title = `${drive}, minutes ${b.start} to ${b.start + b.minutes}: ${b.pattern === "none" ? "no clear match" : b.pattern}`;
+  }
+}
+for (let t = 0; t <= longest; t += 30) make("b", at("axis"), `left:${100 * t / longest}%`, t ? String(t) : "0 min");
+</script>

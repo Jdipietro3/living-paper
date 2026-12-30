@@ -1,0 +1,116 @@
+cell,temperature,pattern,use
+LG HG2,40 °C,UDDS,train
+LG HG2,40 °C,HWFET,train
+LG HG2,40 °C,LA92,train
+LG HG2,40 °C,M1,train
+LG HG2,40 °C,M2,train
+LG HG2,40 °C,M3,train
+LG HG2,40 °C,M4,left
+LG HG2,40 °C,M5,left
+LG HG2,40 °C,M6,left
+LG HG2,40 °C,M7,left
+LG HG2,40 °C,M8,left
+LG HG2,40 °C,US06,test
+LG HG2,25 °C,UDDS,train
+LG HG2,25 °C,HWFET,left
+LG HG2,25 °C,LA92,train
+LG HG2,25 °C,M1,train
+LG HG2,25 °C,M2,train
+LG HG2,25 °C,M3,train
+LG HG2,25 °C,M4,train
+LG HG2,25 °C,M5,train
+LG HG2,25 °C,M6,train
+LG HG2,25 °C,M7,train
+LG HG2,25 °C,M8,train
+LG HG2,25 °C,US06,test
+LG HG2,10 °C,UDDS,train
+LG HG2,10 °C,HWFET,train
+LG HG2,10 °C,LA92,train
+LG HG2,10 °C,M1,train
+LG HG2,10 °C,M2,train
+LG HG2,10 °C,M4,train
+LG HG2,10 °C,M5,train
+LG HG2,10 °C,M6,train
+LG HG2,10 °C,M7,train
+LG HG2,10 °C,M8,train
+LG HG2,10 °C,US06,test
+LG HG2,0 °C,UDDS,test
+LG HG2,0 °C,HWFET,test
+LG HG2,0 °C,LA92,test
+LG HG2,0 °C,M1,test
+LG HG2,0 °C,M2,test
+LG HG2,0 °C,M4,test
+LG HG2,0 °C,M5,test
+LG HG2,0 °C,M6,test
+LG HG2,0 °C,M7,test
+LG HG2,0 °C,M8,test
+LG HG2,0 °C,US06,test
+LG HG2,−10 °C,UDDS,train
+LG HG2,−10 °C,HWFET,train
+LG HG2,−10 °C,LA92,train
+LG HG2,−10 °C,M1,train
+LG HG2,−10 °C,M2,train
+LG HG2,−10 °C,M3,train
+LG HG2,−10 °C,M4,train
+LG HG2,−10 °C,M5,train
+LG HG2,−10 °C,M6,train
+LG HG2,−10 °C,M7,train
+LG HG2,−10 °C,M8,train
+LG HG2,−10 °C,US06,test
+LG HG2,−20 °C,UDDS,train
+LG HG2,−20 °C,HWFET,train
+LG HG2,−20 °C,LA92,train
+LG HG2,−20 °C,M1,train
+LG HG2,−20 °C,M2,train
+LG HG2,−20 °C,M3,train
+LG HG2,−20 °C,M4,train
+LG HG2,−20 °C,M5,train
+LG HG2,−20 °C,M6,train
+LG HG2,−20 °C,M7,train
+LG HG2,−20 °C,M8,train
+LG HG2,−20 °C,US06,test
+Panasonic,25 °C,UDDS,train
+Panasonic,25 °C,HWFET,train
+Panasonic,25 °C,LA92,train
+Panasonic,25 °C,NN,train
+Panasonic,25 °C,C1,train
+Panasonic,25 °C,C2,train
+Panasonic,25 °C,C3,train
+Panasonic,25 °C,C4,train
+Panasonic,25 °C,US06,test
+Panasonic,10 °C,UDDS,train
+Panasonic,10 °C,HWFET,train
+Panasonic,10 °C,LA92,train
+Panasonic,10 °C,NN,train
+Panasonic,10 °C,C1,train
+Panasonic,10 °C,C2,train
+Panasonic,10 °C,C3,train
+Panasonic,10 °C,C4,train
+Panasonic,10 °C,US06,test
+Panasonic,0 °C,UDDS,test
+Panasonic,0 °C,HWFET,test
+Panasonic,0 °C,LA92,test
+Panasonic,0 °C,NN,test
+Panasonic,0 °C,C1,test
+Panasonic,0 °C,C2,test
+Panasonic,0 °C,C3,test
+Panasonic,0 °C,C4,test
+Panasonic,0 °C,US06,test
+Panasonic,−10 °C,UDDS,train
+Panasonic,−10 °C,HWFET,train
+Panasonic,−10 °C,LA92,train
+Panasonic,−10 °C,NN,train
+Panasonic,−10 °C,C1,train
+Panasonic,−10 °C,C2,train
+Panasonic,−10 °C,C3,train
+Panasonic,−10 °C,C4,train
+Panasonic,−10 °C,US06,test
+Panasonic,−20 °C,UDDS,train
+Panasonic,−20 °C,HWFET,train
+Panasonic,−20 °C,LA92,train
+Panasonic,−20 °C,NN,train
+Panasonic,−20 °C,C1,train
+Panasonic,−20 °C,C2,train
+Panasonic,−20 °C,C3,train
+Panasonic,−20 °C,C4,train
+Panasonic,−20 °C,US06,test
