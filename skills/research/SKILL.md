@@ -18,6 +18,6 @@ Moving back and forth is normal. When the data disagrees with the plan, change t
 
 **Show it.** The page has simple charts built in. When something else would explain it better, such as a boxplot, a timeline or a diagram of the method, write it yourself in `research/visuals/`. Draw it from the result files, and look at it on the page.
 
-Check in with the user after the literature, after the data, before expensive runs and before the discussion. Keep `now.md` current, and write for someone who has been away for a day.
+Check in with the user after the literature, after the data, before expensive runs and before the discussion. When the study is finished, offer to make a project page with the `project-page` skill. Keep `now.md` current, and write for someone who has been away for a day.
 
 The file format is in `${CLAUDE_SKILL_DIR}/files.md`. Read it before writing the first file. `python "${CLAUDE_PLUGIN_ROOT}/serve.py" <project folder>` serves the page at http://localhost:4173, and `--port` changes the port.

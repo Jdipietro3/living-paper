@@ -55,12 +55,15 @@ Literature, Data and Results can be read as a list with one entry open beside it
 
 Lines, bars, heatmaps and grids are built in. When something else would explain a result better, such as a boxplot or a diagram, Claude writes its own in `research/visuals/`. Those run in a sandbox that can't use the network, read your other files or change the page.
 
+When a study is finished, ask for a project page, or type `/living-paper:project-page`. Claude turns the study into a short website and can publish it on GitHub Pages once you agree. The page for the [battery study](https://jdipietro3.github.io/pretrained-soc-observer/) is an example.
+
 ## What's in the plugin
 
 | File | What it does |
 |---|---|
-| [`skills/research/SKILL.md`](skills/research/SKILL.md) | The guide. Edit it to change how studies are run |
+| [`skills/research/SKILL.md`](skills/research/SKILL.md) | The guide for a study. Edit it to change how studies are run |
 | [`skills/research/files.md`](skills/research/files.md) | The format of the files in `research/` |
+| [`skills/project-page/`](skills/project-page/SKILL.md) | The guide for making a project page, with notes on a dozen good ones and a publishing workflow |
 | [`hooks/session_start.py`](hooks/session_start.py) | Loads the study's status when a session starts, so Claude knows where things stand. It does nothing in projects without a `research/` folder |
 | [`serve.py`](serve.py), [`page.html`](page.html) | The page. It only reads files and is only reachable from your own computer |
 

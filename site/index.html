@@ -58,6 +58,8 @@ section { padding: 5rem 0 0; }
 table { border-collapse: collapse; width: 100%; margin-top: 1.4rem; font-size: 1rem; line-height: 1.5; }
 th, td { text-align: left; vertical-align: top; padding: .95rem 2rem .95rem 0; border-bottom: 1px solid var(--rule); width: 50%; }
 th { font-size: .9rem; font-weight: 600; color: var(--graphite); padding-block: .4rem; } td:first-child { color: var(--ink); }
+.features { margin: 1.4rem 0 0; } .features div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .3rem 2rem; padding: .95rem 0; border-bottom: 1px solid var(--rule); } .features div:first-child { border-top: 1px solid var(--rule); }
+.features dt { color: var(--ink); font-weight: 600; } .features dd { margin: 0; max-width: 41rem; }
 .limits { padding-left: 1.2rem; margin: 0; } .limits li { margin-bottom: .6rem; } .limits li::marker { color: var(--graphite); }
 .commands { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: .9rem 1.1rem; overflow-x: auto; font: 14.5px/1.7 var(--mono); color: var(--ink); margin: 0 0 1rem; } .commands.wrapped { white-space: pre-wrap; }
 footer { margin-top: 5rem; border-top: 1px solid var(--rule); padding: 1.6rem 0 3rem; color: var(--graphite); font-size: .92rem; } footer p { max-width: 46rem; margin-bottom: .6rem; }
@@ -71,6 +73,7 @@ footer { margin-top: 5rem; border-top: 1px solid var(--rule); padding: 1.6rem 0 
   .file { height: auto; border-right: 0; border-bottom: 1px solid var(--axis); } .file pre { flex: none; height: 8.6rem; }
   .replay iframe { height: 46rem; }
   .commands { font-size: 12.5px; }
+  .features div { grid-template-columns: minmax(0, 1fr); }
   thead { display: none; } tr { display: block; padding: .9rem 0; border-bottom: 1px solid var(--rule); } td { display: block; width: auto; padding: 0; border: 0; } td + td { margin-top: .35rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -152,6 +155,17 @@ footer { margin-top: 5rem; border-top: 1px solid var(--rule); padding: 1.6rem 0 
       <tr><td>A drawing when it explains more than a sentence would. Claude can write its own charts and diagrams for the page.</td><td>A <a href="demo/#/data/reused-patterns">map of what each mixed drive is made of</a>, and a boxplot of the error on every test drive.</td></tr>
     </tbody>
   </table>
+</section>
+
+<section aria-labelledby="features">
+  <h2 id="features">Other things it does</h2>
+  <dl class="features">
+    <div><dt>Remembers mistakes between studies</dt><dd>When something goes wrong, Claude writes down what happened and how it was fixed, in a file on your computer. It reads that file before planning your next study and tells you which lessons apply. One from the battery study is to tune the baseline as hard as your own method, because the first <a href="demo/#/results/two-branch-ekf">Kalman filter</a> was too weak on the second battery.</dd></div>
+    <div><dt>Picks up where you left off</dt><dd>A new session starts with the question, the papers, what stands out in the data, the experiments so far and what comes next.</dd></div>
+    <div><dt>Makes a project page</dt><dd>When a study is finished, Claude can turn it into a short website that explains it, like <a href="https://jdipietro3.github.io/pretrained-soc-observer/">the one for the battery study</a>. It can publish the site on GitHub Pages once you say so.</dd></div>
+    <div><dt>Points out gaps</dt><dd>The live page flags an experiment with no reason given, a finished one with no result written down, and a paper with no note on how much of it was read.</dd></div>
+    <div><dt>Reads two ways</dt><dd>Open one entry at a time beside a list, or switch to Stream and scroll through everything in a section.</dd></div>
+  </dl>
 </section>
 
 <section aria-labelledby="limitations">
